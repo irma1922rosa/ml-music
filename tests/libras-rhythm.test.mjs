@@ -12,8 +12,8 @@ const mp4=()=>new Response(new Uint8Array([0,0,0,24,102,116,121,112,105,115,111,
 test('regressão: cinco clipes de 2,67 s em um verso de 3 s não viram movimentos de 3,47×',()=>{
   const original=verse(['querer','viver','amar','sonhar','cantar'].map(c=>sign(c)));
   const [ready]=retimeInesPlan([original]);
-  assert.equal(original.signs.length,5);assert.equal(ready.signs.length,1);assert.equal(ready.rhythmOmitted.length,4);
-  assert.ok(ready.signs.every(s=>s.playbackRate<=1.25));assert.equal(ready.start,0);assert.equal(ready.end,3000);
+  assert.equal(original.signs.length,5);assert.equal(ready.signs.length,2);assert.equal(ready.rhythmOmitted.length,3);
+  assert.ok(ready.signs.every(s=>s.playbackRate<=INES_RHYTHM.maxRate));assert.equal(ready.start,0);assert.equal(ready.end,3000);
   assert.match(ready.timingNote,/duração real/);
 });
 test('o limite é calculado pela duração dos clipes, não pelo tamanho dos nomes',()=>{
@@ -24,14 +24,14 @@ test('o limite é calculado pela duração dos clipes, não pelo tamanho dos nom
 });
 test('negação permanece junto do conceito principal quando o verso precisa ser resumido',()=>{
   const [ready]=retimeInesPlan([verse([sign('hoje',1000),sign('eu',1000),sign('parar',1000),sign('nao',1000)],0,1400)]);
-  assert.deepEqual(ready.signs.map(s=>s.concept),['parar','nao']);
-  assert.ok(ready.signs.every(s=>s.playbackRate<=1.25));
+  assert.deepEqual(ready.signs.map(s=>s.concept),['hoje','parar','nao']);
+  assert.ok(ready.signs.every(s=>s.playbackRate<=INES_RHYTHM.maxRate));
 });
 test('versos curtos vizinhos emprestam tempo sem alterar suas palavras ou o SRT',()=>{
   const a=verse([sign('amar',1800)],100,500),b=verse([sign('viver',1200)],600,2300);
   const before=structuredClone([a,b]),ready=retimeInesPlan([a,b]);
   assert.deepEqual([a,b],before);assert.equal(ready.length,1);assert.equal(ready[0].start,100);assert.equal(ready[0].end,2300);
-  assert.equal(ready[0].sourceVerses.length,2);assert.ok(ready[0].signs.every(s=>s.playbackRate<=1.25));
+  assert.equal(ready[0].sourceVerses.length,2);assert.ok(ready[0].signs.every(s=>s.playbackRate<=INES_RHYTHM.maxRate));
 });
 test('o agrupamento não invade pausas instrumentais acima de 220 ms',()=>{
   const a=verse([sign('amar',1800)],100,500),b=verse([sign('viver',1200)],1000,2800);
@@ -40,7 +40,7 @@ test('o agrupamento não invade pausas instrumentais acima de 220 ms',()=>{
   assert.equal(ready[0].end,500);
   assert.equal(ready[1].start,1000);
 });
-test('um verso isolado muito curto é adaptado sem interromper o MP4 e sem acelerar além de 1,65x',()=>{
+test('um verso isolado muito curto é adaptado sem interromper o MP4 e sem acelerar além de fallbackMaxRate',()=>{
   const [ready]=retimeInesPlan([verse([sign('amar',3000)],0,300)]);
   assert.equal(ready.signs.length,1);
   assert.ok(ready.signs[0].playbackRate<=INES_RHYTHM.fallbackMaxRate+1e-8);
@@ -61,7 +61,7 @@ test('fonte e janela ativa são percorridas integralmente, com velocidade limita
 });
 test('um verso longo mantém movimentos naturais, sem câmera lenta extrema',()=>{
   const [s]=scheduleInesSigns([sign('amar',2000)],0,8000);
-  assert.ok(s.playbackRate>=.85-1e-8);assert.equal(s.end,8000);
+  assert.ok(s.playbackRate>=1.0-1e-8);assert.equal(s.end,8000);
   assert.equal(sourceTimeSeconds(s,7900,2000),1.76);
 });
 test('o modo combinado conserva o mesmo plano e a mesma interpolação',()=>{
@@ -86,14 +86,14 @@ test('a preparação decide o ritmo só depois de medir os clipes reais',async()
   const loader=createClipLoader({fetcher:async()=>mp4(),validate:async()=>({durationMs:2000}),createURL:()=> 'blob:test',revokeURL:()=>{}});
   try{
     const ready=await prepareClips([verse(['querer','viver','amar','sonhar','cantar'].map(c=>sign(c,undefined)))] ,loader);
-    assert.ok(ready[0].signs.length<5);assert.ok(ready[0].signs.every(s=>s.durationMs===2000&&s.playbackRate<=1.25));
+    assert.ok(ready[0].signs.length<5);assert.ok(ready[0].signs.every(s=>s.durationMs===2000&&s.playbackRate<=INES_RHYTHM.maxRate));
   }finally{loader.close()}
 });
 test('uma variante curta do mesmo conceito evita acelerar um verso isolado',async()=>{
   let urls=0;
   const loader=createClipLoader({fetcher:async()=>mp4(),validate:async url=>({durationMs:url==='blob:1'?2600:900}),createURL:()=> 'blob:'+ ++urls,revokeURL:()=>{}});
   const original={...sign('amar'),alternatives:[{...sign('amor'),durationMs:undefined}]};
-  try{const [ready]=await prepareClips([verse([original],0,800)],loader);assert.equal(ready.signs[0].palavra,'AMOR');assert.equal(ready.signs[0].concept,'amar');assert.ok(ready.signs[0].playbackRate<=1.25);assert.match(ready.replacements[0],/variante mais curta/)}finally{loader.close()}
+  try{const [ready]=await prepareClips([verse([original],0,800)],loader);assert.equal(ready.signs[0].palavra,'AMOR');assert.equal(ready.signs[0].concept,'amar');assert.ok(ready.signs[0].playbackRate<=INES_RHYTHM.maxRate);assert.match(ready.replacements[0],/variante mais curta/)}finally{loader.close()}
 });
 test('o backend Pages com Workers AI continua retornando sugestões compatíveis com o ajuste local',async()=>{
   let aiCalls=0;
@@ -103,7 +103,7 @@ test('o backend Pages com Workers AI continua retornando sugestões compatíveis
   const response=await onRequestPost({request,env}),body=await response.json();
   assert.equal(response.status,200);assert.equal(aiCalls,1);assert.ok(body.aiEnhanced);
   const loader=createClipLoader({fetcher:async()=>mp4(),validate:async()=>({durationMs:2500}),createURL:()=> 'blob:test',revokeURL:()=>{}});
-  try{const ready=await prepareClips(body.plan,loader);assert.ok(ready[0].signs.every(s=>s.playbackRate<=1.25))}finally{loader.close()}
+  try{const ready=await prepareClips(body.plan,loader);assert.ok(ready[0].signs.every(s=>s.playbackRate<=INES_RHYTHM.maxRate))}finally{loader.close()}
 });
 test('cancelar o carregamento continua interrompendo a exportação',async()=>{
   const controller=new AbortController(),loader=createClipLoader({signal:controller.signal,fetcher:async()=>{controller.abort();return mp4()}});
@@ -118,6 +118,17 @@ test('durações e pesos variados mantêm intervalos crescentes dentro do áudio
     const input=verse(Array.from({length:count},(_,i)=>sign('conceito'+i,800+i*400)),100,100+duration);
     const [ready]=retimeInesPlan([input]);
     assert.equal(ready.signs[0].start,100);assert.equal(ready.signs.at(-1).end,100+duration);
-    assert.ok(ready.signs.every((s,i)=>s.end>s.start&&s.playbackRate<=1.25+.002&&(!i||s.start===ready.signs[i-1].end)));
+    assert.ok(ready.signs.every((s,i)=>s.end>s.start&&s.playbackRate<=INES_RHYTHM.maxRate+.002&&(!i||s.start===ready.signs[i-1].end)));
   }
+});
+
+test('modo Original preserva todos os sinais do verso sem cortes de ritmo e CbC& aplica limite 2,0x',async()=>{
+  const loader=createClipLoader({fetcher:async()=>mp4(),validate:async()=>({durationMs:2666.667}),createURL:()=>'blob:test',revokeURL:()=>{}});
+  try{
+    const orig=await prepareClips([verse(['querer','viver','amar','sonhar','cantar'].map(c=>sign(c,undefined)))],loader,{rhythm:'original'});
+    assert.equal(orig[0].signs.length,5);assert.equal(orig[0].rhythmOmitted.length,0);
+    assert.match(orig[0].timingNote,/Ritmo Original/);
+    const cbc=await prepareClips([verse(['querer','viver','amar','sonhar','cantar'].map(c=>sign(c,undefined)))],loader,{rhythm:'cbc'});
+    assert.equal(cbc[0].signs.length,2);assert.ok(cbc[0].signs.every(s=>s.playbackRate<=INES_RHYTHM.maxRate));
+  }finally{loader.close()}
 });

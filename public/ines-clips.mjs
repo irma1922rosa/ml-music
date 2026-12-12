@@ -65,7 +65,7 @@ export function createClipLoader({signal,fetcher=fetch,validate=async()=>{},repa
   }
   return {load,resolve,close(){closed=true;for(const file of [...memory.keys()])forget(file);failed.clear();validated.clear();repaired.clear();resolved.clear();durations.clear()}};
 }
-export async function prepareClips(plan,loader,{signal,onProgress=()=>{}}={}){
+export async function prepareClips(plan,loader,{signal,onProgress=()=>{},rhythm='cbc'}={}){
   const jobs=[];
   for(const verse of plan)for(const sign of verse.signs)jobs.push({sign});
   let index=0,done=0;
@@ -94,6 +94,9 @@ export async function prepareClips(plan,loader,{signal,onProgress=()=>{}}={}){
       verse.replacements.push('Recuperação do verso → '+clip.palavra+' (INES)');break;
     }
     if(!verse.signs.length)throw Error('Não foi possível recuperar nenhum clipe INES para o verso “'+verse.text.slice(0,90)+'”. Tente gerar novamente; o SRT continua disponível.');
+  }
+  if(rhythm==='original'){
+    return prepared.map(verse=>verse.mode==='ines-only'?{...verse,rhythmOmitted:[],timingNote:'Ritmo Original: todos os sinais do verso distribuídos no tempo da música.'}:verse);
   }
   for(const verse of prepared){
     if(verse.mode!=='ines-only')continue;

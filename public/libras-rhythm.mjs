@@ -1,5 +1,5 @@
 // These bounds apply only to Apenas INES. The combined mode keeps its timing.
-export const INES_RHYTHM={startFraction:.10,endFraction:.88,maxRate:1.25,fallbackMaxRate:1.65,minRate:.85,minSlotMs:500,maxGroupMs:8000,maxGapMs:220};
+export const INES_RHYTHM={startFraction:.10,endFraction:.88,maxRate:2.0,fallbackMaxRate:2.35,minRate:1.0,minSlotMs:380,maxGroupMs:8000,maxGapMs:220};
 const key=s=>String(s.concept||s.palavra||'').toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/\d+$/,'').trim();
 const NEG=new Set(['nao','nunca','jamais','negar']);
 const TIME=new Set(['hoje','ontem','amanha','agora','sempre','dia','noite','tarde','antes','depois','futuro','passado','cedo']);
@@ -91,7 +91,7 @@ export function retimeInesPlan(plan){
   return groups.map(verse=>{
     if(verse.mode!=='ines-only')return verse;
     const {kept,omitted,tightFallback}=choose(verse),rhythmOmitted=omitted.map(s=>s.original||s.palavra);
-    const notes=[tightFallback?'Trecho curto isolado adaptado (até 1,65× com recorte suave) para não interromper o MP4.':'Ritmo ajustado à duração real dos clipes, com aceleração máxima de 1,25×.'];
+    const notes=[tightFallback?'Trecho curto isolado adaptado (até 2,35× com recorte suave) para não interromper o MP4.':'Ritmo ajustado à duração real dos clipes, com aceleração máxima de 2,0×.'];
     if(verse.sourceVerses.length>1)notes.push(verse.sourceVerses.length+' versos curtos foram agrupados para concluir os movimentos; os tempos do SRT não foram alterados.');
     if(rhythmOmitted.length)notes.push('Conceitos resumidos para manter o ritmo: '+rhythmOmitted.join(', ')+'.');
     return {...verse,signs:scheduleInesSigns(kept,verse.start,verse.end),omitted:unique([...(verse.omitted||[]),...rhythmOmitted]),rhythmOmitted,timingNote:notes.join(' ')};

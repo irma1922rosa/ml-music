@@ -447,11 +447,11 @@ async function startVideo(){
  if(!analysis||!source||videoController)return;
  resetVideo();const ticket=++videoTicket,aborter=new AbortController();videoController=aborter;
  $('librasOutput').hidden=false;$('videoRetry').hidden=true;$('videoCancel').hidden=false;$('videoMeter').value=0;$('videoCanvas').hidden=false;$('videoPlayer').hidden=true;
- const revision=analysis.map(w=>({...w})),audioFile=source,ms=duration,lang=cache.lang,mode=$('inesOnly').checked?'ines-only':'combined';let unavailableVideos=0;
+ const revision=analysis.map(w=>({...w})),audioFile=source,ms=duration,lang=cache.lang,mode=$('inesOnly').checked?'ines-only':'combined',rhythm=$('rhythmOriginal')?.checked?'original':'cbc';let unavailableVideos=0;
  videoReport(mode==='ines-only'?'Preparando versos com a busca ampliada do INES…':'Carregando VLibras e preparando os versos…');
  try{
   const {plan,catalogSummary}=await loadPlan(revision,lang,aborter.signal,mode);if(ticket!==videoTicket)return;note('catalogInfo',mode==='ines-only'?catalogSummary.totalRecords.toLocaleString('pt-BR')+' registros preservados do INES · '+catalogSummary.inesEntries.toLocaleString('pt-BR')+' entradas com nome de vídeo, incluindo espaços e acentos. Busca por lemas, equivalências, definições, glosas e exemplos.':catalogSummary.vlibrasEntries.toLocaleString('pt-BR')+' entradas publicadas no VLibras + '+catalogSummary.inesEntries.toLocaleString('pt-BR')+' entradas do INES como reserva. A existência de uma entrada não garante que o arquivo de vídeo esteja disponível.');showPlan(plan);
-  const blob=await renderVideo({plan,file:audioFile,duration:ms,canvas:$('videoCanvas'),signal:aborter.signal,onPlan:prepared=>{if(ticket===videoTicket){showPlan(prepared);unavailableVideos=prepared.reduce((n,v)=>n+(v.unavailable?.length||0),0)}},onProgress:(label,value)=>{if(ticket!==videoTicket)return;videoReport(label+' · '+Math.round(value*100)+'%');$('videoMeter').value=value}});
+  const blob=await renderVideo({plan,file:audioFile,duration:ms,canvas:$('videoCanvas'),signal:aborter.signal,rhythm,onPlan:prepared=>{if(ticket===videoTicket){showPlan(prepared);unavailableVideos=prepared.reduce((n,v)=>n+(v.unavailable?.length||0),0)}},onProgress:(label,value)=>{if(ticket!==videoTicket)return;videoReport(label+' · '+Math.round(value*100)+'%');$('videoMeter').value=value}});
   if(ticket!==videoTicket)return;
   videoURL=URL.createObjectURL(blob);$('videoDownload').href=videoURL;$('videoDownload').download=(audioFile.name.replace(/\.[^.]+$/,'').replace(/[^\p{L}\p{N}_-]+/gu,'_').slice(0,80)||'ML_Music')+(mode==='ines-only'?'_libras_INES.mp4':'_libras.mp4');$('videoDownload').hidden=false;
   $('videoPlayer').src=videoURL;$('videoPlayer').hidden=false;$('videoCanvas').hidden=true;$('videoMeter').value=1;videoReport('MP4 pronto · 1920×1080 · 30 fps · H.264 + AAC'+(unavailableVideos?' · '+unavailableVideos+' sinais indisponíveis; veja o relatório.':''));
@@ -470,4 +470,5 @@ $('inesOnly').onchange=()=>{
  $('librasMethod').textContent=only?'Busca ampliada com flexões do português, vocabulário comum em inglês e espanhol, sinônimos e informações do próprio INES. A quantidade de sinais é ajustada à duração dos clipes para evitar movimentos acelerados. Versos sem equivalência recebem uma aproximação identificada no relatório; isso não garante tradução integral.':combinedMethod;
 };
 $('libras').onchange=()=>{$('videoCreate').hidden=!$('libras').checked;if($('libras').checked&&analysis&&!busy)void startVideo();else if(!$('libras').checked)resetVideo()};
+for(const id of ['rhythmOriginal','rhythmCbc'])if($(id))$(id).onchange=()=>resetVideo();
 providerChanged();changed();

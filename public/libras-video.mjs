@@ -159,13 +159,13 @@ function finishMP4(encoded,audio,duration,signal,progress){
     worker.postMessage({video:encoded.buffer,audio,duration,extension:encoded.extension},[encoded.buffer,audio]);
   });
 }
-export async function renderVideo({plan,file,duration,canvas,signal,onProgress=()=>{},onPlan=()=>{}}){
+export async function renderVideo({plan,file,duration,canvas,signal,rhythm='cbc',onProgress=()=>{},onPlan=()=>{}}){
   if(!plan.some(v=>v.signs.length))throw Error('Nenhum conceito desta letra foi encontrado no catálogo. O SRT está disponível; não foi criado um vídeo vazio.');
   const repairs=createClipRepair(signal),loader=createClipLoader({signal,validate:validateVideoClip,repair:blob=>repairs.repair(blob),repairInes:plan.some(v=>v.mode==='ines-only'),store:normalizedStore()});let wake,compositor;
   try{
     try{wake=await navigator.wakeLock?.request('screen')}catch{}
     onProgress('Verificando os clipes e ajustando o ritmo dos sinais',0);
-    const readyPlan=await prepareClips(plan,loader,{signal,onProgress:value=>onProgress('Verificando os clipes e ajustando o ritmo dos sinais',value*.12)});
+    const readyPlan=await prepareClips(plan,loader,{signal,rhythm,onProgress:value=>onProgress(rhythm==='original'?'Verificando os clipes de Libras':'Verificando os clipes e ajustando o ritmo dos sinais',value*.12)});
     onPlan(readyPlan);
     if(!readyPlan.some(v=>v.signs.length))throw Error('Nenhum clipe desta seleção está disponível nos catálogos. Consulte os sinais indisponíveis no relatório. O SRT continua disponível.');
     const unavailable=new Set();
