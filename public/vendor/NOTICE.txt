@@ -1,0 +1,21 @@
+mp4-muxer 5.2.2 · MIT
+Author: Vanilagy
+Source and license: https://github.com/Vanilagy/mp4-muxer/tree/v5.2.2
+
+FFmpeg.wasm core 0.12.10 · FFmpeg and component licenses apply
+Source: https://github.com/ffmpegwasm/ffmpeg.wasm/tree/main/packages/core
+Build source and GPL components: https://github.com/ffmpegwasm/ffmpeg.wasm/tree/main/build
+Distributed package: https://www.npmjs.com/package/@ffmpeg/core/v/0.12.10
+FFmpeg licensing: https://ffmpeg.org/legal.html
+libx264 is GPL v2 or later: https://code.videolan.org/videolan/x264
+The WASM binary is distributed as four concatenated byte parts, without modification.
+
+Dicionário da Língua Brasileira de Sinais · INES / Acessibilidade Brasil
+https://dicionario.ines.gov.br/
+The catalog and cached clips come from that public source; they are not authored by this application. The INES does not endorse or validate automatically assembled translations.
+
+VLibras / WikiLibras · Governo Federal / LAVID-UFPB
+https://wiki.vlibras.gov.br/
+https://www.gov.br/governodigital/pt-br/acessibilidade-e-usuario/vlibras
+Public catalog and rendered avatar clips are supplied by the official WikiLibras service. No endorsement or validation of generated music interpretations is implied.
+Dictionary API source and LGPL-3.0 notice: https://github.com/spbgovbr-vlibras/vlibras-dictionary-api

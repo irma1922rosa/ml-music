@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0d10"><meta name="referrer" content="no-referrer">
+<title>ML Music • Sincronizador na nuvem</title>
+<style>@font-face{font-family:Manrope;src:url(/manrope.woff2) format("woff2");font-weight:200 800;font-display:swap}
+:root{color-scheme:dark;--bg:#0b0d10;--panel:#15181d;--ink:#f5f6f6;--dim:#a5abb6;--line:#2a2e35;--green:#c2fa73;--green2:#98dc5c;--in:#101216;--warn:#ffc36c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:500 15px/1.55 Manrope,system-ui,sans-serif}main{width:min(1060px,92%);margin:auto;padding:0 0 28px}button,input,select,textarea{font:inherit;color:inherit}button,select,summary{cursor:pointer}button,a{-webkit-tap-highlight-color:transparent}button{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;padding:0;background:transparent;font-weight:700;border-radius:10px;transition:color .16s,background .16s,border-color .16s,transform .15s}button:active:not(:disabled){transform:scale(.98)}button:disabled,input:disabled,textarea:disabled,select:disabled{opacity:.56;cursor:default}button:hover:not(:disabled),a:hover{color:var(--green)}a,.link{color:var(--green);text-underline-offset:4px}i[data-icon]{display:inline-flex;flex:none}svg{vertical-align:middle}h1,h2,p{margin:0}small,.muted,.note{color:var(--dim);font-size:13px}button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--green);outline-offset:3px}[hidden]{display:none!important}.row,header,footer,.brand,.hero,.file,.choice,.switch,summary,.check,.over,h2{display:flex;align-items:center;gap:12px}.row,footer{justify-content:space-between}.wrap{flex-wrap:wrap}.mono,.over,.num,#tag,footer>span:first-child{font:600 12px/1.45 ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+header{padding:23px 0 19px;border-bottom:1px solid var(--line)}.brand{font-size:21px;font-weight:800;letter-spacing:-.85px;gap:11px}.brand svg{width:36px;color:var(--green)}#tag{letter-spacing:1.8px;color:#8f959f;font-size:10px;margin-left:6px;border-left:1px solid #373c42;padding:4px 0 4px 19px}.quiet,.sub{font-size:13px;min-height:34px;color:#d1d5da}.quiet{margin-left:auto}.quiet svg,.sub svg{width:17px}
+.hero{position:relative;isolation:isolate;overflow:hidden;min-height:188px;padding:34px 0 36px}.hero>div{position:relative;z-index:1}.over{color:var(--green);font-weight:700;letter-spacing:1.35px;font-size:11px;gap:10px}.over b{height:7px;width:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px #bafb7040}.over span{font-size:17px;line-height:1}.hero h1{font-size:clamp(2.3rem,4.15vw,3.8rem);font-weight:800;letter-spacing:-.058em;line-height:1.15;margin:11px 0}.hero em{font-style:normal;color:var(--green)}.hero p{color:#b1b6c0;font-size:16px}#record{position:absolute;width:44%;height:100%;right:0;z-index:-1;mask-image:linear-gradient(to right,transparent,#000 16%,#000 93%,transparent)}
+.inputs{display:grid;grid-template-columns:1fr 1.12fr;gap:18px}.card,.panel{border:1px solid var(--line);background:var(--panel);border-radius:19px;min-width:0}.card{padding:22px 24px}.inputs .card{display:flex;flex-direction:column}h2{font-size:20px;letter-spacing:-.65px;line-height:1.35}.num{color:var(--green);font-size:12px;letter-spacing:.3px;background:#263321;border:1px solid #394b2f;border-radius:7px;padding:5px 7px}.card>.row:first-child{min-height:34px}.bottom{margin-top:14px;height:36px;font-size:13px}.bottom label{color:#c8ccd3}.drop,#track,textarea{margin-top:17px;min-height:178px;flex:1;width:100%;border-radius:13px;background:var(--in);min-width:0}.drop{flex-direction:column;gap:5px;border:1.5px dashed #475540;background:linear-gradient(145deg,#171e18,#111613)}.drop strong{font-size:16px;letter-spacing:-.35px}.drop:hover:not(:disabled),.drop.drag{border-color:var(--green);background:#1b2619}.upload,.square{display:grid;place-items:center;background:#283a20;color:var(--green);border-radius:16px;width:50px;height:50px;margin-bottom:5px}.upload svg{width:27px;height:27px}#track{padding:15px 16px;border:1px solid var(--line)}.file>div{min-width:0}.file strong,.file small{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}.file strong{font-size:14px}.file small{font-size:11px;margin-top:2px}.square{flex-shrink:0;width:38px;height:38px;border-radius:11px;margin:0}.wave{position:relative;height:49px;margin:12px auto}.wave input,.wave canvas{position:absolute;inset:0;width:100%;height:100%;margin:0}.wave input{opacity:.001;cursor:pointer}.wave:focus-within{outline:1px solid var(--green)}.transport,.listen{justify-content:flex-start;gap:9px}.play{flex-shrink:0;background:var(--green);color:#10160c;width:35px;height:35px;border-radius:100px}.play:hover:not(:disabled),.primary:hover:not(:disabled){background:#d4ff9c;color:#10160c}.transport select{margin-left:auto;padding:4px 5px;background:transparent;min-height:31px}select,input[type=text],textarea{border:1px solid #343941;background:var(--in);border-radius:9px;min-height:36px;color:#e8ebee;padding:6px 9px;min-width:0}select{font-size:13px;font-weight:650}textarea{display:block;min-height:178px;max-height:400px;resize:vertical;padding:15px 17px;line-height:1.65;border-radius:13px;font-size:15px;font-weight:500}textarea::placeholder,input::placeholder{color:#8e949f}.panel{margin:14px 0;background:#111419;border-radius:14px}summary{padding:15px 22px;list-style:none;font-size:14px}summary::-webkit-details-marker{display:none}summary>i{color:var(--dim)}summary>i:last-child{margin-left:auto}details[open]>summary>i:last-child{transform:rotate(180deg)}#guideBadge{font-size:11px;color:var(--dim);font-weight:700;padding:2px 8px;border-radius:6px;background:#242830}.inside{padding:0 22px 18px}.inside p,.explain,#summary,#saveMsg{font-size:14px;color:#b6bcc5;line-height:1.65}.gfields{margin:13px 0;gap:8px}.gfields input{flex:1;min-width:0;font-size:14px}.inside small{display:block;font-size:12px}.inside p:not(:empty):last-of-type{margin:8px 0}.soft,.primary{min-height:39px;background:#272d34;font-size:13px;padding:9px 14px}.soft svg,.switch svg,.hint svg{width:16px;height:16px}.go{margin-top:14px}.choice{gap:20px;font-size:14px}.switch{background:#0e1014;border:1px solid var(--line);padding:4px;gap:3px;border-radius:12px}.switch button{color:var(--dim);padding:9px 14px;font-size:13px;border-radius:8px}.switch button[aria-pressed=true]{background:#283820;color:var(--green);box-shadow:inset 0 0 0 1px #3d542f}.primary{background:var(--green);font-size:15px;letter-spacing:-.25px;color:#12190c;font-weight:800;min-height:48px;gap:11px;border-radius:12px;padding:12px 22px}.primary svg{width:21px;height:21px}#generate{min-width:235px}.explain{margin-top:14px;font-size:13px}.hint{justify-content:flex-start;gap:7px;color:var(--dim);font-size:12px;margin-top:7px}.hint i{color:var(--green)}#run{padding-top:18px;border-top:1px solid var(--line);margin-top:18px;font-size:14px}#pct{color:var(--green)}progress{display:block;width:100%;height:7px;margin:14px auto;border:none;accent-color:var(--green);background:#30363e;border-radius:8px;overflow:hidden}progress::-webkit-progress-bar{background:#30363e}progress::-webkit-progress-value{background:var(--green);border-radius:8px}.error{background:#382724;border:1px solid #734d43;border-radius:10px;color:#ffc5b5;padding:12px 14px;font-size:14px;margin-top:14px}.resources{background:transparent;border:none;margin:10px 0}.resources summary{color:var(--dim);font-size:13px;padding:13px 2px}.resources .inside{padding:4px 0 18px}#inventory{margin-bottom:13px}#inventory .row{padding:10px 0;gap:12px;border-bottom:1px solid var(--line);font-size:13px}#inventory strong{margin-right:auto}#inventory small{display:block;font-weight:500}footer{margin-top:5px;padding-top:18px;border-top:1px solid var(--line);font-size:12px;color:#8c929a}footer>span:first-child{letter-spacing:1.5px}
+#result{margin-top:18px;scroll-margin:15px}#summary{margin:7px 0 17px}.monitor{background:#0c0e12;border-radius:14px;padding:16px 20px}.karaoke{display:flex;align-items:center;justify-content:center;gap:9px;min-height:92px;flex-wrap:wrap;align-content:center}.karaoke button{font-size:clamp(16px,2.3vw,25px);color:#9097a1;letter-spacing:-.5px;font-weight:700;max-width:100%;overflow-wrap:anywhere}.karaoke button.current{color:var(--green)}.listen{gap:15px}.listen input{min-width:0;flex:1}.listen .mono{font-size:11px}input[type=range],input[type=checkbox]{accent-color:var(--green);cursor:pointer}.filters{margin:18px 0 9px}.check{font-size:13px;gap:7px}.check input{width:16px;height:16px;margin:0}.cue{width:100%;border-top:1px solid var(--line);border-radius:0;justify-content:flex-start;text-align:left;padding:11px 6px;gap:14px}.cue.active{color:var(--green);background:#212a1c}.cue>span:nth-child(2){flex:1;overflow-wrap:anywhere}.cue .mono{color:#aeb5bf;font-size:12px;font-weight:500}.cue>span:first-child{min-width:27px}.cue i{color:var(--dim)}.dot{display:inline-block;padding:3px;margin-left:8px;border-radius:50%;background:var(--warn);vertical-align:middle}.page{justify-content:center;margin:12px 0 16px;font-size:13px;color:var(--dim)}.page button{font-size:17px;padding:4px 14px}#saveActions{justify-content:center}#saveMsg{text-align:center;margin-top:11px}.icon{font-size:25px;width:36px;height:36px}dialog{max-width:min(94%,540px);width:100%;border:1px solid #373e45;border-radius:18px;background:#171b20;color:var(--ink);padding:22px;max-height:88dvh}dialog::backdrop{background:#000b;backdrop-filter:blur(5px)}dialog ol{padding-left:21px;font-size:14px}dialog li{padding:4px 0 4px 6px}dialog li::marker{color:var(--green)}dialog summary{padding:15px 0}dialog label{display:block;margin:14px 0 5px;font-size:13px;flex:1;min-width:0}dialog input{display:block;width:100%;margin-top:4px}#edit input{font-size:16px}#editHint{margin:10px 0 18px}pre{white-space:pre-wrap;font-size:11px;overflow-wrap:anywhere}
+@media(max-width:820px){.hero p{max-width:385px}.card{padding:18px}.choice{gap:12px}.switch button{padding:9px 11px}#generate{min-width:200px}.gfields{flex-wrap:wrap}.gfields input{flex:1 0 41%}.gfields button{flex:1 1 auto}}
+@media(max-width:690px){main{width:calc(100% - 30px);max-width:530px}header{padding:15px 0}.brand{font-size:18px;gap:9px}.brand svg{width:31px}#tag{display:none}.hero{min-height:0;padding:25px 0}.hero h1{font-size:clamp(29px,7.7vw,38px);margin:10px 0 8px;letter-spacing:-.061em}.hero p{font-size:13px;max-width:270px}.over{font-size:10px}#record{right:-22%;width:66%;height:100%;opacity:.36;mask-image:linear-gradient(to right,transparent,#000 65%,transparent)}.inputs{grid-template-columns:1fr;gap:13px}.card{border-radius:16px;padding:16px}.bottom{margin-top:10px;height:34px}.drop{min-height:143px;margin-top:12px;gap:4px}.upload{width:43px;height:43px;border-radius:13px}.upload svg{width:24px;height:24px}#track,textarea{margin-top:12px}textarea{font-size:16px;min-height:162px}h2{font-size:18px}.num{font-size:11px;padding:4px 6px}.panel{margin:12px 0}.panel summary{padding:14px;font-size:13px;gap:8px}.resources summary{padding:10px 2px}.inside{padding:0 14px 14px}.go{margin-top:12px;display:flex;flex-direction:column}.actions{display:contents}.choice{order:0;display:block}.switch{margin-top:10px}.switch button{flex:1;font-size:14px}.explain{order:1;margin-top:10px}.hint{order:2;align-items:flex-start;margin-bottom:14px}.hint i{margin-top:2px}#generate{order:3;width:100%}#run,.go .error{order:4}.row{gap:8px}.row.gfields{gap:7px}.gfields input{font-size:16px;width:100%;flex:1 1 100%}#inventory .row{flex-wrap:wrap}#inventory strong{width:100%}#download{width:100%;margin:6px 0}.monitor{padding:12px}.listen{gap:9px}.cue{font-size:14px;gap:8px;padding:12px 1px}.cue .mono{font-size:11px}.cue>span:first-child{min-width:18px}.cue>i{display:none}.filters{margin-top:14px}.filters .sub{font-size:12px}.karaoke{gap:7px}.soft{padding:9px 11px}footer{font-size:11px}dialog{padding:18px}.page button{min-width:48px}.quiet,.sub{font-size:13px}}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+
+body{font-size:16px}h2{font-size:21px}.hero{min-height:208px}.hero p{max-width:560px;font-size:16px;line-height:1.7}.hero h1{font-size:clamp(2.4rem,4.8vw,3.9rem)}#record{opacity:.56}.cloudIcon{display:grid;place-items:center;background:#263321;color:var(--green);width:44px;height:44px;border-radius:12px}.cloudIcon svg{width:24px;height:24px}.cloudSub{display:block;font-size:14px;margin-top:2px}.choice{gap:12px}.connection-grid{display:grid;grid-template-columns:1fr 1.5fr;gap:18px}.connection-grid label{display:flex;flex-direction:column;gap:7px;font-size:14px;color:#c6cbd3}.connection-grid input,.connection-grid select{border:1px solid #343941;border-radius:9px;background-color:var(--in);padding:8px 12px;min-height:44px;font-size:16px;width:100%}#connectionBadge{margin-left:auto;color:var(--warn);font-size:13px}#providerHelp{margin-top:14px}.connection-actions{justify-content:flex-start;margin-top:12px;gap:18px}#keyCheck{margin-top:12px;color:var(--dim)}#credentialNote{font-size:14px;margin:8px 0}.import-panel{display:flex;gap:20px;align-items:center;justify-content:space-between;padding:24px 0}.import-panel strong{font-size:15px}.import-panel p{font-size:14px;color:var(--dim);margin-top:4px}.import-panel button{flex-shrink:0}select{appearance:none;padding-right:32px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23a5abb6' viewBox='0 0 24 24'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}.primary:disabled{opacity:.55}#sizes{font-size:14px}.explain{font-size:14px}#cloudWarning{color:var(--warn);margin:12px 0}.wave{height:24px;background:linear-gradient(90deg,#2b3b27,#151c17);border-radius:6px}.wave canvas{display:none}#seek{opacity:1;position:static;height:24px}.quiet,.sub,.soft,summary{font-size:14px}.bottom{font-size:14px}.note,small{font-size:14px}.num{font-size:14px}.page svg{width:18px;height:18px}
+@media(max-width:690px){.hero{min-height:178px}.hero h1{font-size:clamp(31px,8vw,39px)}.hero p{font-size:15px;max-width:310px}.connection-grid{grid-template-columns:1fr;gap:14px}#connectionBadge{font-size:12px}.connection summary{flex-wrap:wrap}.choice{display:flex}.cloudSub{font-size:13px}.import-panel{align-items:flex-start;flex-direction:column;gap:12px}.import-panel button{width:100%}.go .actions{display:flex;flex-direction:column;align-items:stretch}.go .choice{display:flex;margin-bottom:16px}.hero #record{right:-30%;width:82%;opacity:.32}.listen .mono{font-size:13px}.cue .mono{font-size:12px}.bottom select{font-size:14px}.over{font-size:11px}footer{font-size:12px}.go #run{width:100%}}
+.notice{padding:14px 16px;border:1px solid #665035;background:#251f16;border-radius:12px;color:#ffdb9d;font-size:14px;line-height:1.65;margin:10px 0 16px}.marking{justify-content:flex-start;gap:9px;margin:12px 0 18px}.marking .mono{color:var(--green);font-size:14px;margin-right:auto}
+
+.libras-choice{border-top:1px solid var(--line);margin-top:22px;padding-top:22px}.libras-choice .check{font-size:16px;gap:12px}.ines-only-choice{margin-top:18px}.libras-choice p{margin:10px 0;max-width:900px;line-height:1.6}#librasOutput{margin-top:24px}#videoCanvas,#videoPlayer{width:100%;aspect-ratio:16/9;background:#000;display:block;border-radius:10px;margin:18px 0}#videoCanvas[hidden],#videoPlayer[hidden]{display:none}#videoDownload{display:inline-flex;align-items:center;text-decoration:none;font-size:14px}#videoDownload[hidden]{display:none}.video-actions{justify-content:flex-start;gap:12px}#librasOutput .note{line-height:1.6;margin:14px 0}#librasOutput a:not(.primary){color:var(--green)}.table-scroll{overflow:auto;max-height:360px;margin-top:18px}table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:12px;text-align:left;vertical-align:top;border-bottom:1px solid #30343b;min-width:150px}th{color:var(--dim);font-weight:500}#videoCreate{margin-bottom:14px}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="currentColor"/><path d="M9 18v5m5-11v16m6-20v24m6-18v12m5-9v6" stroke="#11160b" stroke-width="3.3" stroke-linecap="round"/></svg>ML MUSIC</div><div id="tag">ESTÚDIO NA NUVEM</div><button class="quiet" id="help"><i data-icon="help"></i>Como usar</button></header>
+<section class="hero">
+<div><div class="over">ÁUDIO + LETRA · SRT POR PALAVRA</div><h1>Sincronize sua <em>letra.</em></h1><p>Seu áudio e sua letra. Cada palavra no tempo certo, com análise na nuvem.</p></div>
+<canvas id="record" width="900" height="360" aria-hidden="true"></canvas>
+</section>
+<section class="inputs">
+<article class="card first">
+<div class="row"><h2><span class="num">01</span> Música</h2><button class="sub" id="swap" hidden><i data-icon="swap"></i>Trocar</button></div>
+<input id="audioFile" type="file" accept="audio/*,.m4a,.mp3,.wav,.flac,.ogg,.aac,.opus,.mp4" hidden>
+<button id="drop" class="drop">
+<span class="upload"><i data-icon="audio"></i></span><strong>Escolher áudio</strong>
+<small>MP3, M4A, WAV, FLAC ou OGG · até 20 MB</small>
+</button>
+<div id="track" hidden>
+<div class="file"><span class="square"><i data-icon="music"></i></span><div><strong id="audioName"></strong><small id="audioMeta"></small></div></div>
+<div class="wave" id="wavebox"><canvas id="wave"></canvas><input aria-label="Posição da música" id="seek" type="range" value="0" min="0" max="1" step="0.001"></div>
+<div class="row transport"><button class="play" aria-label="Reproduzir" id="play"><i data-icon="play"></i></button><span id="clock" class="mono">00:00</span><span class="muted">/</span><span class="mono muted" id="total">00:00</span><select aria-label="Velocidade" id="speed"><option value=".5">0,5×</option><option value=".75">0,75×</option><option selected value="1">1×</option><option value="1.25">1,25×</option></select></div>
+</div>
+<audio id="player" preload="metadata"></audio>
+<div class="row bottom"><label for="lang">Idioma da música</label><select id="lang"><option value="auto">Automático</option><option value="pt">Português</option><option value="en">Inglês</option><option value="es">Espanhol</option></select></div>
+</article>
+<article class="card">
+<div class="row"><h2><span class="num">02</span> Letra</h2><button class="sub" id="import"><i data-icon="file"></i>Importar</button></div>
+<input id="textFile" type="file" accept=".txt,.lrc,.srt,text/plain,application/x-subrip" hidden>
+<textarea id="lyrics" lang="pt-BR" aria-label="Letra da música" placeholder="Cole a letra aqui, verso por verso.&#10;&#10;Inclua o refrão todas as vezes em que ele é cantado." spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+<div class="row bottom"><span class="muted" id="count">0 palavras</span><span id="formats" class="muted">TXT · LRC · SRT</span><button class="link" id="clean" hidden>Limpar</button></div>
+</article>
+</section>
+<details class="panel connection" id="connection" open><summary><i data-icon="lock"></i><strong>Conectar análise na nuvem</strong><span id="connectionBadge">Aguardando conexão</span><i data-icon="down"></i></summary>
+<div class="inside"><div class="connection-grid"><label>Serviço<select id="provider"><option value="cvoice">CVoice</option></select></label><label id="keyLabel">Chave da API<input id="apiKey" type="password" placeholder="Insira sua chave aqui" autocomplete="off" spellcheck="false"></label></div>
+<p id="providerHelp" role="status"></p><p class="note" id="credentialNote">Sua chave fica somente nesta aba e é enviada por HTTPS ao servidor ao testar a conexão ou iniciar a análise. O áudio e a letra são enviados ao serviço selecionado; o uso segue a cota e a cobrança da sua conta.</p><div class="row wrap connection-actions"><button class="soft" id="checkKey">Testar chave</button><button class="link" id="clearKey">Apagar chave desta aba</button></div><p class="note" id="keyCheck" role="status" hidden></p></div></details>
+<section class="card go">
+<div class="row actions">
+<div class="choice"><span class="cloudIcon"><i data-icon="cloud"></i></span><div><strong>Análise na nuvem</strong><small class="cloudSub">Português, inglês e espanhol</small></div></div><button class="primary" id="generate"><i data-icon="spark"></i>Sincronizar letra</button>
+</div>
+<div class="libras-choice"><label class="check"><input type="checkbox" id="libras"><strong>Vídeo em libras</strong></label><label class="check ines-only-choice"><input type="checkbox" id="inesOnly"><strong>Apenas INES</strong></label><p class="note" id="librasModeNote">Modo atual: INES e VLibras. Marque Apenas INES para usar somente a intérprete humana.</p><p class="note" id="librasDescription">MP4 horizontal em 1080p, avatar 3D do VLibras como principal, fundo preto e áudio original. O INES é usado como reserva para sinais indisponíveis. Sem chave adicional. O processamento local pode demorar, especialmente no celular.</p><p class="note" id="librasMethod">Catálogo ampliado do VLibras / WikiLibras, com o INES como reserva. Seleção experimental por verso, com regras locais e vocabulário comum de português, inglês e espanhol. Idiomas e conceitos sem correspondência aparecem no relatório. Não equivale a uma tradução validada em Libras.</p></div><p class="explain" id="modeText"></p><div class="row hint"><i data-icon="lock"></i><span id="sizes"></span></div>
+<div id="run" hidden aria-live="polite"><div class="row"><strong id="step"></strong><span id="pct" class="mono"></span></div><progress id="meter" max="1"></progress><div class="row"><small id="elapsed"></small><button class="link" id="cancel">Cancelar</button></div></div>
+<div class="error" id="error" hidden role="alert"></div>
+</section>
+<section class="card" id="result" hidden>
+<div class="row wrap"><h2><span class="num">03</span> Sincronização</h2><button class="primary" id="download"><i data-icon="download"></i>Baixar SRT</button></div>
+<p id="summary"></p><button class="soft" id="videoCreate" hidden>Gerar vídeo em libras</button><p id="resultNotice" class="notice" role="status" hidden></p>
+<div class="monitor">
+<div class="karaoke" id="karaoke"></div>
+<div class="row listen"><button aria-label="Voltar 3 segundos" id="back"><i data-icon="back"></i></button><button class="play" id="play2" aria-label="Reproduzir"><i data-icon="play"></i></button><button id="ahead" aria-label="Avançar 3 segundos"><i data-icon="ahead"></i></button><input id="pos" aria-label="Posição da prévia" type="range" min="0" max="1" value="0" step=".001"><span class="mono" id="second">00:00</span></div>
+</div>
+<div class="row filters wrap"><label class="check"><input id="review" type="checkbox"> <span id="reviewLabel">Revisar</span></label><button class="sub" id="follow"><i data-icon="focus"></i>Ir ao trecho atual</button></div>
+<div id="list"></div>
+<div class="row page"><button class="soft" id="prev" aria-label="Página anterior"><i data-icon="left"></i></button><span id="pages"></span><button class="soft" id="next" aria-label="Próxima página"><i data-icon="right"></i></button></div>
+<div class="row wrap" id="saveActions"><button class="soft" id="saveProject"><i data-icon="file"></i>Salvar revisão JSON</button><button class="soft" id="copy"><i data-icon="copy"></i>Copiar SRT</button><button class="soft" id="share"><i data-icon="share"></i>Compartilhar</button><button class="soft" id="shift">Ajustar atraso</button><button class="soft" id="fineTune">Definir tempos (opcional)</button></div>
+<p id="saveMsg" role="status"></p><textarea id="copyText" readonly hidden aria-label="Texto SRT"></textarea>
+</section>
+<section class="card" id="librasOutput" hidden aria-labelledby="librasTitle">
+<div class="row wrap"><h2 id="librasTitle">Vídeo em libras</h2><a class="primary" id="videoDownload" hidden download>Baixar MP4</a></div>
+<p class="note" id="videoStatus" role="status" aria-live="polite"></p><progress id="videoMeter" max="1" value="0" aria-label="Progresso do vídeo"></progress>
+<canvas id="videoCanvas" width="1920" height="1080" aria-label="Prévia do intérprete em fundo preto"></canvas><video id="videoPlayer" controls playsinline hidden></video>
+<div class="row wrap video-actions"><button class="soft" id="videoCancel">Cancelar vídeo</button><button class="soft" id="videoRetry" hidden>Gerar vídeo novamente</button></div>
+<p class="note" id="catalogInfo"></p><p class="note" id="coverage"></p><details><summary>Versos, sinais e conceitos sem correspondência</summary><div class="table-scroll"><table><thead><tr><th>Tempo</th><th>Verso</th><th>Sinais selecionados</th><th>Observações</th></tr></thead><tbody id="versePlan"></tbody></table></div></details>
+<p class="note">Fontes: <a href="https://wiki.vlibras.gov.br/" target="_blank" rel="noopener noreferrer">VLibras / WikiLibras · LAVID-UFPB / Governo Federal</a> · <a href="https://dicionario.ines.gov.br/" target="_blank" rel="noopener noreferrer">Dicionário da Língua Brasileira de Sinais · INES / Acessibilidade Brasil</a>. A montagem automática não é produzida nem validada pelas equipes do VLibras ou do INES. Um vídeo de baixa resolução ampliado mantém as limitações do original.</p>
+</section>
+<section class="import-panel"><div><strong>Já tem uma legenda sincronizada?</strong><p>Abra um SRT por palavra ou JSON de transcrição para ouvir, revisar e exportar.</p></div><button class="soft" id="importResult"><i data-icon="file"></i>Abrir sincronização</button><input type="file" id="resultFile" accept=".srt,.json" hidden></section><footer><span>ML MUSIC</span><span>Feito para a sua música · SRT por palavra</span></footer>
+</main>
+<dialog id="edit"><form id="editForm"><div class="row"><h2 id="editTitle">Editar palavra</h2><button class="icon" type="button" data-close aria-label="Fechar">×</button></div>
+<label>Palavra<input id="spelling" type="text" required autocapitalize="off"></label>
+<div class="row times"><label>Início (s)<input id="begin" type="text" inputmode="decimal" required></label><label>Fim (s)<input id="end" type="text" inputmode="decimal" required></label></div>
+<p class="note" id="editHint"></p><div class="row wrap marking"><span class="mono" id="editClock">0.000 s</span><button class="soft" type="button" id="markBegin">Marcar início</button><button class="soft" type="button" id="markEnd">Marcar fim</button></div>
+<div class="row"><button class="soft" type="button" id="audition"><i data-icon="play"></i>Ouvir trecho</button><button class="primary">Salvar</button></div>
+<div class="error" id="editError" hidden></div></form></dialog>
+<dialog id="info"><div class="row"><h2>Como usar</h2><button class="icon" data-close aria-label="Fechar">×</button></div>
+<ol><li>Escolha o áudio inteiro (até 20 MB) e cole a letra verso por verso, repetindo os refrões.</li><li>Insira sua chave CVoice. O teste confirma o acesso à conta; a transcrição é verificada quando o áudio for enviado.</li><li>Se quiser o MP4, marque “Vídeo em libras” e toque em “Sincronizar letra”. Mantenha a aba aberta.</li><li>As palavras ausentes recebem tempos estimados pela energia RMS em janelas de 20 ms, com distribuição proporcional. A energia também inclui instrumentos. Se o navegador não puder decodificar o áudio, é usada distribuição proporcional. As estimativas ficam marcadas para ajuste fino opcional.</li><li>Baixe o SRT completo. O vídeo é gerado separadamente em 1920×1080, 30 fps, H.264 e AAC, sem textos ou emojis, preservando o áudio original.</li><li>INES e VLibras mantém até quatro sinais-chave por verso. Apenas INES usa somente a intérprete humana, busca ampliada e até cinco sinais conforme o tempo do verso. Aproximações e exceções de duração aparecem no relatório. Ela não resolve toda a gramática, expressões faciais, metáforas ou idiomas. Consulte o relatório de conceitos ausentes e considere revisão por pessoa fluente antes de usar como tradução acessível.</li></ol><p class="note">Só o CVoice recebe seu áudio e sua chave. No modo Apenas INES, os versos com seus tempos são enviados ao próprio servidor deste site para a busca local no catálogo; não são enviados ao INES nem a outro serviço de tradução. A análise de energia e a montagem do MP4 rodam no aparelho. O site busca os sinais públicos por uma rota própria, sem enviar sua letra aos catálogos de sinais. Não guarda sua chave, áudio ou letra em histórico. O módulo gratuito de exportação local é carregado ao gerar vídeo; celulares com pouca memória podem exigir um trecho menor ou computador.</p><details><summary>Créditos e licenças</summary><p class="note">Interface adaptada do HTML ML Music · Manrope · CVoice · VLibras / WikiLibras · INES / Acessibilidade Brasil · mp4-muxer (MIT) · FFmpeg.wasm (licenças dos componentes em /vendor/NOTICE.txt)</p><pre>MIT License
+
+Copyright (c) Microsoft Corporation
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+Copyright 2018 The Manrope Project Authors (https://github.com/googlefonts/manrope)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+&quot;Font Software&quot; refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+&quot;Reserved Font Name&quot; refers to any names specified as such after the
+copyright statement(s).
+
+&quot;Original Version&quot; refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+&quot;Modified Version&quot; refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+&quot;Author&quot; refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION &amp; CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+</pre></details></dialog>
+
+
+
+
+<script src="/music.js" type="module"></script></body></html>
