@@ -175,11 +175,15 @@ export function createInesIndex(entries,cached=new Set()){
   }
   return index;
 }
-function matchDirect(concept,index,method='exato'){
+function matchDirect(concept,index,method='exato',rawHint=''){
   const entry=index.catalog.get(concept);if(!entry)return null;
+  const all=entry.variants||[entry];
+  const hint=String(rawHint||'').toLowerCase().normalize('NFC').replace(/\d+$/,'').trim();
+  const exact=hint?all.find(e=>String(e.palavra||'').toLowerCase().normalize('NFC').replace(/\d+$/,'').trim()===hint):null;
+  const target=exact||entry;
   // Removing accents can merge unrelated entries (COÇAR, a verb, and COCAR,
   // a headdress). Never use a different grammatical class as a video variant.
-  const variants=(entry.variants||[entry]).filter(e=>!entry.classe||!e.classe||Number(e.classe)===Number(entry.classe));
+  const variants=all.filter(e=>!target.classe||!e.classe||Number(e.classe)===Number(target.classe));
   return {...variants[0],concept,method,alternatives:variants.slice(0,16).map(({palavra,video,cached,source,keyMode})=>({palavra,video,cached,source,keyMode}))};
 }
 function withEquivalents(sign,terms,index){
@@ -187,9 +191,9 @@ function withEquivalents(sign,terms,index){
   const alternatives=[...(sign.alternatives||[]),...terms.filter(term=>term!==sign.concept).flatMap(term=>matchDirect(term,index)?.alternatives||[]),...related.flatMap(term=>matchDirect(term,index)?.alternatives||[])];
   return {...sign,alternatives:[...new Map(alternatives.map(s=>[s.video,s])).values()].slice(0,20)};
 }
-export function searchInes(value,index,context=[]){
+export function searchInes(value,index,context=[],rawHint=''){
   const candidates=lemmaCandidates(value,index);
-  for(const [i,term]of candidates.entries()){const sign=matchDirect(term,index,i===0?'exato':'lema');if(sign)return withEquivalents(sign,[term],index)}
+  for(const [i,term]of candidates.entries()){const sign=matchDirect(term,index,i===0?'exato':'lema',i===0?rawHint:'');if(sign)return withEquivalents(sign,[term],index)}
   for(const term of candidates)for(const synonym of (SYN[term]||'').split(' ')){
     if(!synonym)continue;const sign=matchDirect(synonym,index,'equivalência');if(sign)return withEquivalents(sign,candidates,index);
   }
@@ -269,12 +273,12 @@ function glossVerse(verse,index,language){
     if(STOP.has(token))continue;
     const concept=translate(token,lang,index);
     const slang=lang==='pt'&&['mina','burgues','ladainha','panfleto','frustrar','suave','teto','corre','grana','trampo','parca'].includes(concept)?SYN[concept]?.split(' ')[0]:null;
-    concepts.push({concept:slang||concept,original:token,adapted:!!slang});
+    concepts.push({concept:slang||concept,original:token,raw:verse.words.map(w=>w.text.toLowerCase().normalize('NFC')).find(r=>normalize(r)===token)||token,adapted:!!slang});
   }
   const context=concepts.flatMap(c=>lemmaCandidates(c.concept,index)),found=[];
   for(const item of concepts){
     if(item.concept==='nao'){negative=true;continue}
-    const sign=searchInes(item.concept,index,context);
+    const sign=searchInes(item.concept,index,context,item.raw);
     if(!sign){missing.push(item.original);continue}
     if(item.adapted||!['exato','lema'].includes(sign.method))adaptations.push(item.original+' → '+sign.palavra+' ('+(item.adapted?'equivalência':sign.method)+')');
     if(!found.some(s=>s.concept===sign.concept))found.push({...basicSign(sign),original:item.original});
