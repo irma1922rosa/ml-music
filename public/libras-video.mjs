@@ -3,6 +3,7 @@ import {makeCatalog,buildPlan} from './libras-plan.mjs';
 import {createClipLoader,prepareClips} from './ines-clips.mjs';
 import {createCutout} from './libras-cutout.mjs';
 import {createClipRepair,normalizedStore} from './libras-repair.mjs';
+import {scheduleInesSigns,sourceTimeSeconds} from './libras-rhythm.mjs';
 const WIDTH=1920,HEIGHT=1080,FPS=30;
 const smooth=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -40,6 +41,7 @@ async function validateVideoClip(url,signal){
     // Some published MP4s decode their first frame but break when seeking.
     // Validate seekability before they can interrupt a partially encoded song.
     for(const fraction of [.1,.55,.88])await eventAt(video,'seeked',()=>{video.currentTime=video.duration*fraction},signal);
+    return {durationMs:video.duration*1000};
   }finally{video.removeAttribute('src');video.load()}
 }
 export function createCompositor(canvas,signal,loader,onUnavailable=()=>{},onRecovered=()=>{}){
@@ -62,9 +64,9 @@ export function createCompositor(canvas,signal,loader,onUnavailable=()=>{},onRec
     return video;
   }
   async function drawSign(sign,t,alpha){
-    const video=await clip(sign),position=Math.max(0,Math.min(1,(t-sign.start)/(sign.end-sign.start)));
+    const video=await clip(sign);
     if(!video)return false;
-    const target=video.duration*(.10+.78*position);
+    const target=sourceTimeSeconds(sign,t,video.duration*1000);
     try{if(Math.abs(video.currentTime-target)>.008)await eventAt(video,'seeked',()=>{video.currentTime=target},signal)}
     catch(error){signal?.throwIfAborted();markUnavailable(sign,'Falha ao localizar quadros · '+error.name+(video.error?.code?' · mídia '+video.error.code:''));return false}
     const image=cutout.draw(video,sign),width=1080*image.width/image.height;
@@ -88,7 +90,8 @@ export function createCompositor(canvas,signal,loader,onUnavailable=()=>{},onRec
         for(const candidate of verse.recoverySigns||[]){
           if(candidate.source==='vlibras'||unusable.has(candidate.video))continue;
           const source=await loader.resolve(candidate);if(!source||unusable.has(source.video))continue;
-          const recovered={...candidate,...source,start:verse.start,end:verse.end,method:'aproximação contextual'};
+          let recovered;
+          try{[recovered]=scheduleInesSigns([{...candidate,...source,method:'aproximação contextual'}],verse.start,verse.end)}catch{continue}
           if(!await drawSign(recovered,t,opacity))continue;
           verse.signs=[recovered];verse.approximate=true;verse.adaptations=[...(verse.adaptations||[]),'Recuperação durante a renderização → '+source.palavra];
           onRecovered();drawn=true;break;
@@ -161,8 +164,8 @@ export async function renderVideo({plan,file,duration,canvas,signal,onProgress=(
   const repairs=createClipRepair(signal),loader=createClipLoader({signal,validate:validateVideoClip,repair:blob=>repairs.repair(blob),repairInes:plan.some(v=>v.mode==='ines-only'),store:normalizedStore()});let wake,compositor;
   try{
     try{wake=await navigator.wakeLock?.request('screen')}catch{}
-    onProgress('Verificando os clipes e recuperando sinais alternativos',0);
-    const readyPlan=await prepareClips(plan,loader,{signal,onProgress:value=>onProgress('Verificando os clipes e recuperando sinais alternativos',value*.12)});
+    onProgress('Verificando os clipes e ajustando o ritmo dos sinais',0);
+    const readyPlan=await prepareClips(plan,loader,{signal,onProgress:value=>onProgress('Verificando os clipes e ajustando o ritmo dos sinais',value*.12)});
     onPlan(readyPlan);
     if(!readyPlan.some(v=>v.signs.length))throw Error('Nenhum clipe desta seleção está disponível nos catálogos. Consulte os sinais indisponíveis no relatório. O SRT continua disponível.');
     const unavailable=new Set();

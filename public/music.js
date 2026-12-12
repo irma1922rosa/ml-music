@@ -467,7 +467,7 @@ $('inesOnly').onchange=()=>{
  $('videoCreate').hidden=!$('libras').checked;
  $('librasModeNote').textContent=only?'Modo atual: Apenas INES. Somente a intérprete humana; nenhuma busca no VLibras.':'Modo atual: INES e VLibras. Marque Apenas INES para usar somente a intérprete humana.';
  $('librasDescription').textContent=only?'MP4 horizontal em 1080p com a intérprete do INES, fundo preto, transições suaves e áudio original. Sem chave adicional. O processamento local pode demorar, especialmente no celular.':combinedDescription;
- $('librasMethod').textContent=only?'Busca ampliada com flexões do português, vocabulário comum em inglês e espanhol, sinônimos e informações do próprio INES. Até cinco sinais conforme o tempo do verso. Versos sem equivalência recebem uma aproximação identificada no relatório; isso não garante tradução integral.':combinedMethod;
+ $('librasMethod').textContent=only?'Busca ampliada com flexões do português, vocabulário comum em inglês e espanhol, sinônimos e informações do próprio INES. A quantidade de sinais é ajustada à duração dos clipes para evitar movimentos acelerados. Versos sem equivalência recebem uma aproximação identificada no relatório; isso não garante tradução integral.':combinedMethod;
 };
 $('libras').onchange=()=>{$('videoCreate').hidden=!$('libras').checked;if($('libras').checked&&analysis&&!busy)void startVideo();else if(!$('libras').checked)resetVideo()};
 providerChanged();changed();
