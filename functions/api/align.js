@@ -292,7 +292,7 @@ export async function onRequestPost({ request, env }) {
       else if (requestedLang === 'en') sttForm.append('language_code', 'eng');
       else if (requestedLang === 'es') sttForm.append('language_code', 'spa');
 
-      const sttRes = await fetch('https://api.elevenlabs.io/v1/speech-to-text', {
+      const sttRes = await fetch('https://cvoice.ai/api/eleven/v1/speech-to-text', {
         method: 'POST',
         headers: { 'xi-api-key': key },
         body: sttForm,

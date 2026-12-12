@@ -17,7 +17,7 @@ export async function onRequestPost({ request, env }) {
   }
 
   try {
-    const res = await fetch('https://api.elevenlabs.io/v1/user', {
+    const res = await fetch('https://cvoice.ai/api/eleven/v1/user', {
       method: 'GET',
       headers: { 'xi-api-key': key },
     });
